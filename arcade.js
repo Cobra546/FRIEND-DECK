@@ -552,13 +552,14 @@ function renderOnline(){
   shell(title,body);const st=document.getElementById("onlineStart");if(st)st.onclick=async()=>{try{await api("start_game",{killerCount:Number(document.getElementById("onlineKillers")?.value||0)});await refreshOnline()}catch(e){alert(e.message)}};
  
  }else if(s.phase==="truth_write"){
-  const authorId=pub.order?.[Number(pub.turnIndex||0)],author=players.find(p=>p.id===authorId);
-  if(authorId===me){
+  const readyIds=Array.isArray(pub.truthReadyIds)?pub.truthReadyIds:[],isReady=readyIds.includes(me);
+  if(!isReady){
    if(!Number.isInteger(state.truthLieSlot))state.truthLieSlot=Math.floor(Math.random()*3);
    const lie=state.truthLieSlot,fields=[0,1,2].map(i=>'<div class="truth-write-row '+(i===lie?'truth-write-lie':'truth-write-true')+'"><label>'+(i===lie?'WRITE THE LIE HERE':'WRITE A TRUE STATEMENT')+'</label><input class="truth-input" maxlength="120" placeholder="'+(i===lie?'Your made-up statement…':'Something true about you…')+'"></div>').join("");
-   body='<div class="box"><div class="truth-turn-name">'+esc(mine?.name||"Your turn")+'</div><p class="muted">Write one lie in the red box and two truths in the green boxes.</p>'+fields+'<button class="btn btn-dark" id="truthSubmitOnline">Save statements →</button></div>';
-  }else body='<div class="box"><h2>'+esc(author?.name||"A player")+' is writing</h2><p class="muted">Waiting for their statements…</p></div>';
-  shell(title,body);document.getElementById("truthSubmitOnline")?.addEventListener("click",()=>{const statements=[...play.querySelectorAll(".truth-input")].map(x=>x.value.trim());if(statements.some(x=>!x))return alert("Fill all three statements.");sendOnline("truth_submit",{statements,lieIndex:state.truthLieSlot});state.truthLieSlot=null;});
+   body='<div class="box"><div class="truth-turn-name">'+esc(mine?.name||"Your turn")+'</div><p class="muted">Everyone can write at the same time. Add two truths and one lie, then tap Ready.</p>'+fields+'<button class="btn btn-dark" id="truthSubmitOnline">I’m Ready ✓</button></div>';
+  }else body='<div class="box"><div class="truth-turn-name">You’re ready ✓</div><p class="muted">Your statements are saved. Waiting for the others to finish…</p></div>';
+  body+='<div class="box"><h3>Ready players · '+readyIds.length+' / '+players.length+'</h3><div class="players">'+players.map(p=>'<div>'+esc(p.name||p.display_name)+' '+(readyIds.includes(p.id)?'✓ Ready':'Writing…')+'</div>').join('')+'</div>'+(s.isHost?'<button class="btn btn-dark" id="truthStartHost" '+(readyIds.length<1?'disabled':'')+'>Start game now →</button>':'<p class="muted">Game starts automatically when everyone is ready.</p>')+'</div>';
+  shell(title,body);document.getElementById("truthSubmitOnline")?.addEventListener("click",()=>{const statements=[...play.querySelectorAll(".truth-input")].map(x=>x.value.trim());if(statements.some(x=>!x))return alert("Fill all three statements.");sendOnline("truth_submit",{statements,lieIndex:state.truthLieSlot});state.truthLieSlot=null;});document.getElementById("truthStartHost")?.addEventListener("click",()=>sendOnline("truth_start"));
  }else if(s.phase==="truth_vote"){
   const voterId=pub.voterOrder?.[Number(pub.voterIndex||0)],voter=players.find(p=>p.id===voterId),author=players.find(p=>p.id===pub.currentTruthAuthor);
   body='<div class="box"><p class="truth-author-label">STATEMENTS BY '+esc(author?.name||"Player")+'</p><div class="truth-turn-name">'+esc(voter?.name||"Player")+'</div>'+(voterId===me?'<p class="muted">Choose the statement you think is the lie.</p>'+(pub.currentStatements||[]).map((v,i)=>'<button class="truth-option" data-truth-online="'+i+'"><span>'+esc(v)+'</span></button>').join(""):'<p class="muted">Waiting for '+esc(voter?.name||"the next player")+' to vote…</p>')+'</div>'+onlineModeration(s);
