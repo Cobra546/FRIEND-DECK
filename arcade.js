@@ -331,7 +331,11 @@ function twoTruthsVote(author,set){
  if(s.voterIndex>=s.voterOrder.length){
   s.players.forEach(p=>{if(s.votes[p.id]===set.lie)p.score=(p.score||0)+1;});
   const correct=s.players.filter(p=>p.id!==author.id&&s.votes[p.id]===set.lie).length;
-  shell("The lie is revealed",'<div class="box"><div class="eyebrow">THE STATEMENTS BELONG TO</div><div class="truth-turn-name">'+esc(author.name)+'</div>'+set.statements.map((v,i)=>'<div class="result truth-reveal '+(i===set.lie?'truth-is-lie':'truth-is-true')+'"><b>'+(i===set.lie?'LIE':'TRUTH')+'</b><span>'+esc(v)+'</span></div>').join("")+'<p class="muted">'+correct+' of '+s.voterOrder.length+' players spotted the lie.</p>'+s.players.filter(p=>p.id!==author.id).map(p=>'<div class="result">'+esc(p.name)+': '+(s.votes[p.id]===set.lie?'Correct guess':'Incorrect guess')+'</div>').join("")+'<button class="btn btn-dark" id="truthNext">Next shuffled set →</button></div>');
+  let revealOrder=[0,1,2].sort(()=>Math.random()-.5);while(revealOrder.every((v,i)=>v===i))revealOrder=[0,1,2].sort(()=>Math.random()-.5);
+  const oldToNew=[0,0,0];revealOrder.forEach((oldIndex,newIndex)=>oldToNew[oldIndex]=newIndex);
+  const revealSet={statements:revealOrder.map(i=>set.statements[i]),lie:oldToNew[set.lie]};
+  const revealVotes={};Object.entries(s.votes).forEach(([id,index])=>revealVotes[id]=oldToNew[index]);
+  shell("The lie is revealed",'<div class="box"><div class="eyebrow">THE STATEMENTS BELONG TO</div><div class="truth-turn-name">'+esc(author.name)+'</div>'+revealSet.statements.map((v,i)=>'<div class="result truth-reveal '+(i===revealSet.lie?'truth-is-lie':'truth-is-true')+'"><b>'+(i===revealSet.lie?'LIE':'TRUTH')+'</b><span>'+esc(v)+'</span></div>').join("")+'<p class="muted">'+correct+' of '+s.voterOrder.length+' players spotted the lie.</p>'+s.players.filter(p=>p.id!==author.id).map(p=>'<div class="result">'+esc(p.name)+': '+(revealVotes[p.id]===revealSet.lie?'Correct guess':'Incorrect guess')+'</div>').join("")+'<button class="btn btn-dark" id="truthNext">Next shuffled set →</button></div>');
   document.getElementById("truthNext").onclick=()=>{s.truthTurn++;twoTruthsRound();};return;
  }
  const voter=s.players.find(p=>p.id===s.voterOrder[s.voterIndex]);
