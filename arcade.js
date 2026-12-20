@@ -482,7 +482,7 @@ function openGameMode(id){
  }
  document.getElementById("modeCreate").onclick=()=>{const p=identity();if(!p)return;if(id==="guess_the_facts")launchLegacyGuess("create",p.username,"");else onlineEntry(id,"create",p.username);};
  document.getElementById("modeJoin").onclick=()=>{const p=identity();if(!p)return;const code=document.getElementById("modeCode").value.trim();if(!code)return alert("Enter the room code.");if(id==="guess_the_facts")launchLegacyGuess("join",p.username,code);else onlineEntry(id,"join",p.username,code);};
- document.getElementById("modeOffline").onclick=()=>{if(id==="guess_the_facts")launchLegacyGuess("offline",name(),"");else startSetup(id);};
+ document.getElementById("modeOffline").onclick=()=>{if(id==="guess_the_facts"){const p=identity();if(p)launchLegacyGuess("offline",p.username,"");}else startSetup(id);};
 }
 
 function updateOnlineClock(snap){
