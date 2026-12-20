@@ -432,6 +432,16 @@ async function api(action,extra={}) {
  const data=await res.json();if(!res.ok||data.error)throw new Error(data.error||"Online request failed.");return data;
 }
 ['onlineCreate','offlineCreate'].forEach(id=>document.getElementById(id)?.addEventListener('click',()=>{hub.classList.remove('active');play.classList.remove('active')}));
+const homeLink=document.querySelector('.topbar .brand');
+homeLink?.addEventListener('click',async event=>{
+ event.preventDefault();
+ if(online){
+  try{await api('leave_room')}catch{}
+  if(pollHandle)clearInterval(pollHandle);
+  pollHandle=null;online=null;clearOnlineSession();lastRenderedSnapshot='';
+ }
+ show('arcadeHub');
+});
 async function onlineEntry(id,kind,name,code=""){
  if(!name||!name.trim())return alert("Enter your player name first.");
  try{
