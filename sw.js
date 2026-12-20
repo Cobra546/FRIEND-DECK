@@ -1,4 +1,4 @@
-const CACHE_NAME = "friend-deck-pwa-v38";
+const CACHE_NAME = "friend-deck-pwa-v39";
 
 // These files are required for the installed app and all local game screens.
 const CORE_ASSETS = [
@@ -10,7 +10,7 @@ const CORE_ASSETS = [
   "./arcade.js?v=scrabble-star-lie-fix-20261115",
   "./scrabble-words.txt",
   "./scrabble-dictionary.txt",
-  "./app.js?v=frienddeck-results-rematch-20261114",
+  "./app.js?v=guess-facts-offline-fix-20261221",
 ];
 
 // Audio is optional: a missing MP3 must never prevent the app itself installing.
