@@ -520,6 +520,16 @@ function openGameMode(id){
   document.getElementById("modeJoin").onclick=()=>{const p=identity();if(!p)return;const code=document.getElementById("modeCode").value.trim();if(!code)return alert("Enter the room code.");onlineEntry(id,"join",p.username,code);};
   return;
  }
+ if(id==='truth_dare'){
+  document.querySelector("#arcadePlay .mode-create")?.remove();
+  document.getElementById("modeCreate").remove();
+  document.querySelector("#arcadePlay .mode-divider")?.remove();
+  document.getElementById("modeJoin").remove();
+  document.querySelector("#arcadePlay .mode-divider:last-of-type")?.remove();
+  const note=document.createElement("p");note.className="muted";note.textContent="Online room play is being prepared; the offline game is ready now.";document.querySelector("#arcadePlay .mode-actions")?.insertBefore(note,document.getElementById("modeOffline"));
+  document.getElementById("modeOffline").onclick=()=>startSetup(id);
+  return;
+ }
  if(id==='draw_guess'){
   document.getElementById("modeCreate").onclick=()=>{const p=identity();if(p)onlineEntry(id,"create",p.username);};
   document.getElementById("modeJoin").onclick=()=>{const p=identity();if(!p)return;const code=document.getElementById("modeCode").value.trim();if(!code)return alert("Enter the room code.");onlineEntry(id,"join",p.username,code);};
