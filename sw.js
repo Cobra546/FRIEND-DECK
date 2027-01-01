@@ -1,4 +1,4 @@
-const CACHE_NAME = "friend-deck-pwa-v47";
+const CACHE_NAME = "friend-deck-pwa-v48";
 
 // These files are required for the installed app and all local game screens.
 const CORE_ASSETS = [
@@ -8,6 +8,7 @@ const CORE_ASSETS = [
   "./InShot_20261113_131236610.jpg",
   "./style.css?v=frienddeck-pwa-install-20261111b",
   "./arcade.js?v=truth-dare-wheel-roundrobin-20261229",
+  "./boardgames.js?v=karachi-chess-monopoly-20270101",
   "./scrabble-words.txt",
   "./scrabble-dictionary.txt",
   "./app.js?v=guess-facts-offline-fix-20261221",
